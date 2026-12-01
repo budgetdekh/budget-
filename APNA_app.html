@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#123c35">
+<title>APNA — Everyday Life Assistant</title>
+<style>
+:root{--green:#123c35;--green2:#1d6657;--mint:#e8f4ef;--bg:#f5f7f5;--ink:#17231f;--muted:#718078;--line:#e5ebe7;--white:#fff;--orange:#f1a65b;--red:#c65b52}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink)}
+header{background:var(--green);color:white;padding:22px max(18px,calc((100% - 1050px)/2)) 28px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-size:24px;font-weight:850;letter-spacing:.5px}.tag{font-size:12px;color:#c7ddd5}
+.wrap{max-width:1050px;margin:auto;padding:20px 16px 90px}.welcome{margin-top:20px}.welcome h1{font-size:25px;margin:0 0 5px}.welcome p{margin:0;color:#c7ddd5;font-size:14px}
+.tabs{display:flex;gap:8px;overflow:auto;padding:15px 0 5px;scrollbar-width:none}.tabs button{border:1px solid var(--line);background:white;border-radius:30px;padding:10px 15px;white-space:nowrap;color:var(--muted);font-weight:650;cursor:pointer}.tabs button.active{background:var(--green);color:white;border-color:var(--green)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:16px 0}.stat,.panel{background:white;border:1px solid var(--line);border-radius:17px;padding:17px}.stat small{color:var(--muted);font-size:12px}.stat strong{display:block;font-size:23px;margin-top:7px}.stat span{font-size:12px;color:var(--muted)}
+.panel{margin-top:14px}.panel h2{font-size:17px;margin:0 0 14px}.row{display:flex;justify-content:space-between;align-items:center;gap:12px}.muted{color:var(--muted);font-size:13px}
+.progress{height:9px;background:#edf1ee;border-radius:9px;overflow:hidden;margin:12px 0}.progress div{height:100%;background:var(--green2);border-radius:9px}
+form{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}input,select{min-width:0;flex:1;border:1px solid var(--line);background:#fff;border-radius:10px;padding:12px;font:inherit;color:var(--ink)}button.primary{border:0;background:var(--green);color:white;border-radius:10px;padding:12px 16px;font-weight:700;cursor:pointer}button.danger{border:0;background:#fff0ee;color:var(--red);border-radius:8px;padding:7px 10px;cursor:pointer}
+.item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--line)}.item:first-child{border-top:0}.item strong{font-size:14px}.item small{display:block;color:var(--muted);margin-top:3px}.amount{font-weight:750;white-space:nowrap}
+.hidden{display:none!important}.empty{padding:18px;text-align:center;color:var(--muted);font-size:13px}
+.check{width:18px;height:18px;accent-color:var(--green)}.done{text-decoration:line-through;color:#91a098}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:24px 0}
+@media(max-width:700px){.grid{grid-template-columns:repeat(2,1fr)}.stat strong{font-size:20px}.wrap{padding-left:13px;padding-right:13px}.welcome h1{font-size:22px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><div><div class="brand">◈ APNA</div><div class="tag">Your everyday life assistant</div></div><div class="tag">Made for everyday India 🇮🇳</div></div>
+ <div class="welcome"><h1>Make everyday money simpler.</h1><p>Track spending, plan bills and keep your household organised.</p></div>
+</header>
+<main class="wrap">
+ <nav class="tabs" aria-label="App sections">
+  <button class="active" data-tab="home">Overview</button><button data-tab="expenses">Expenses</button><button data-tab="budget">Budget</button><button data-tab="bills">Bills</button><button data-tab="grocery">Groceries</button><button data-tab="savings">Savings</button>
+ </nav>
+ <section id="home">
+  <div class="grid">
+   <div class="stat"><small>Spent this month</small><strong id="totalSpent">₹0</strong><span>Recorded expenses</span></div>
+   <div class="stat"><small>Monthly budget</small><strong id="budgetStat">₹15,000</strong><span>Set your limit</span></div>
+   <div class="stat"><small>Budget left</small><strong id="leftStat">₹15,000</strong><span id="leftLabel">Available to spend</span></div>
+   <div class="stat"><small>Saved so far</small><strong id="savedStat">₹0</strong><span>From your savings goal</span></div>
+  </div>
+  <div class="panel"><div class="row"><h2>Monthly budget</h2><strong id="budgetPercent">0%</strong></div><div class="progress"><div id="budgetBar" style="width:0%"></div></div><div class="row muted"><span id="spentLabel">₹0 spent</span><span id="budgetLabel">₹15,000 limit</span></div></div>
+  <div class="panel"><h2>Recent expenses</h2><div id="recentList" class="empty">No expenses yet. Add your first expense.</div></div>
+  <div class="panel"><h2>Upcoming bills</h2><div id="upcomingList" class="empty">No bills added yet.</div></div>
+ </section>
+ <section id="expenses" class="hidden">
+  <div class="panel"><h2>Add an expense</h2><form id="expenseForm"><input id="expenseName" placeholder="What did you spend on?" required maxlength="45"><input id="expenseAmount" type="number" min="1" step="0.01" placeholder="Amount ₹" required style="max-width:135px"><select id="expenseCategory"><option>Food</option><option>Travel</option><option>Home</option><option>Education</option><option>Health</option><option>Shopping</option><option>Other</option></select><button class="primary">Add expense</button></form><div id="expenseList"></div></div>
+ </section>
+ <section id="budget" class="hidden">
+  <div class="panel"><h2>Set your monthly budget</h2><p class="muted">Choose a realistic amount for household and personal spending.</p><form id="budgetForm"><input id="budgetInput" type="number" min="1" placeholder="Monthly budget in ₹" required><button class="primary">Save budget</button></form><div class="row"><span class="muted">Current spending</span><strong id="budgetSpent">₹0</strong></div><div class="progress"><div id="budgetBar2" style="width:0%"></div></div><p class="muted" id="budgetAdvice">Add expenses to see your budget progress.</p></div>
+ </section>
+ <section id="bills" class="hidden">
+  <div class="panel"><h2>Add a bill reminder</h2><form id="billForm"><input id="billName" placeholder="e.g. Electricity bill" required maxlength="45"><input id="billAmount" type="number" min="0" step=".01" placeholder="Amount ₹" style="max-width:130px"><input id="billDate" type="date" required><button class="primary">Add reminder</button></form><div id="billList" class="empty">No bills added yet.</div></div>
+ </section>
+ <section id="grocery" class="hidden">
+  <div class="panel"><h2>Household shopping list</h2><form id="groceryForm"><input id="groceryName" placeholder="Add rice, milk, soap..." required maxlength="55"><button class="primary">Add item</button></form><div id="groceryList" class="empty">Your shopping list is empty.</div></div>
+ </section>
+ <section id="savings" class="hidden">
+  <div class="panel"><h2>Your savings goal</h2><p class="muted">Set a target and record money you put aside.</p><form id="goalForm"><input id="goalInput" type="number" min="1" placeholder="Savings target ₹" required><button class="primary">Set target</button></form><form id="saveForm"><input id="saveAmount" type="number" min="1" placeholder="Add savings ₹" required><button class="primary">Add savings</button></form><div class="row"><strong id="savingsProgress">₹0 saved</strong><span class="muted" id="goalLabel">Goal: ₹10,000</span></div><div class="progress"><div id="savingsBar" style="width:0%"></div></div><p class="muted" id="savingsAdvice">Every small amount counts.</p></div>
+ </section>
+ <footer>Your data stays in this browser on this device. APNA is a prototype, not a bank or payment service.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id), money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('apna_'+k))??d}catch{return d}};
+const save=(k,v)=>localStorage.setItem('apna_'+k,JSON.stringify(v));
+let expenses=load('expenses',[]), bills=load('bills',[]), groceries=load('groceries',[]), budget=load('budget',15000), goal=load('goal',10000), saved=load('saved',0);
+function total(){return expenses.reduce((s,x)=>s+Number(x.amount),0)}
+function delBtn(type,id){return `<button class="danger" data-delete="${type}" data-id="${id}">Remove</button>`}
+function render(){
+ $('totalSpent').textContent=money(total());$('budgetStat').textContent=money(budget);$('leftStat').textContent=money(budget-total());$('leftLabel').textContent=total()>budget?'Over budget':'Available to spend';$('savedStat').textContent=money(saved);
+ const pct=budget?Math.min(100,total()/budget*100):0;$('budgetPercent').textContent=Math.round(pct)+'%';$('budgetBar').style.width=pct+'%';$('budgetBar2').style.width=pct+'%';$('spentLabel').textContent=money(total())+' spent';$('budgetLabel').textContent=money(budget)+' limit';$('budgetSpent').textContent=money(total());
+ $('budgetAdvice').textContent=total()>budget?'You have crossed your budget. Review non-essential spending.':`You have ${money(budget-total())} left in this budget.`;
+ const expHtml=expenses.slice().reverse().map(x=>`<div class="item"><div><strong>${esc(x.name)}</strong><small>${esc(x.category)} · ${esc(x.date)}</small></div><span class="amount">${money(x.amount)}</span>${delBtn('expense',x.id)}</div>`).join('');
+ $('expenseList').innerHTML=expHtml||'<div class="empty">No expenses yet.</div>';$('recentList').innerHTML=expenses.length?expenses.slice(-4).reverse().map(x=>`<div class="item"><div><strong>${esc(x.name)}</strong><small>${esc(x.category)} · ${esc(x.date)}</small></div><span class="amount">${money(x.amount)}</span></div>`).join(''):'No expenses yet. Add your first expense.';
+ const billHtml=bills.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(x=>`<div class="item"><div><strong>${esc(x.name)}</strong><small>Due ${esc(x.date)} ${x.amount? '· '+money(x.amount):''}</small></div>${delBtn('bill',x.id)}</div>`).join('');
+ $('billList').innerHTML=billHtml||'<div class="empty">No bills added yet.</div>';$('upcomingList').innerHTML=bills.length?bills.slice().sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3).map(x=>`<div class="item"><div><strong>${esc(x.name)}</strong><small>Due ${esc(x.date)}</small></div>${x.amount?'<span class="amount">'+money(x.amount)+'</span>':''}</div>`).join(''):'No bills added yet.';
+ $('groceryList').innerHTML=groceries.length?groceries.map(x=>`<div class="item"><label style="display:flex;align-items:center;gap:10px"><input class="check" type="checkbox" data-check="${x.id}" ${x.done?'checked':''}><span class="${x.done?'done':''}">${esc(x.name)}</span></label>${delBtn('grocery',x.id)}</div>`).join(''):'<div class="empty">Your shopping list is empty.</div>';
+ $('savingsProgress').textContent=money(saved)+' saved';$('goalLabel').textContent='Goal: '+money(goal);let sp=goal?Math.min(100,saved/goal*100):0;$('savingsBar').style.width=sp+'%';$('savingsAdvice').textContent=saved>=goal?'Goal reached — great work!':money(goal-saved)+' to go to reach your goal.';
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));['home','expenses','budget','bills','grocery','savings'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab));}));
+$('expenseForm').addEventListener('submit',e=>{e.preventDefault();expenses.push({id:Date.now(),name:$('expenseName').value.trim(),amount:Number($('expenseAmount').value),category:$('expenseCategory').value,date:new Date().toLocaleDateString('en-IN')});save('expenses',expenses);e.target.reset();render()});
+$('budgetForm').addEventListener('submit',e=>{e.preventDefault();budget=Number($('budgetInput').value);save('budget',budget);e.target.reset();render()});
+$('billForm').addEventListener('submit',e=>{e.preventDefault();bills.push({id:Date.now(),name:$('billName').value.trim(),amount:Number($('billAmount').value)||0,date:$('billDate').value});save('bills',bills);e.target.reset();render()});
+$('groceryForm').addEventListener('submit',e=>{e.preventDefault();groceries.push({id:Date.now(),name:$('groceryName').value.trim(),done:false});save('groceries',groceries);e.target.reset();render()});
+$('goalForm').addEventListener('submit',e=>{e.preventDefault();goal=Number($('goalInput').value);save('goal',goal);e.target.reset();render()});
+$('saveForm').addEventListener('submit',e=>{e.preventDefault();saved+=Number($('saveAmount').value);save('saved',saved);e.target.reset();render()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-delete]');if(b){let k=b.dataset.delete,id=Number(b.dataset.id);if(k==='expense')expenses=expenses.filter(x=>x.id!==id);if(k==='bill')bills=bills.filter(x=>x.id!==id);if(k==='grocery')groceries=groceries.filter(x=>x.id!==id);save(k==='expense'?'expenses':k==='bill'?'bills':'groceries',k==='expense'?expenses:k==='bill'?bills:groceries);render()}});
+document.addEventListener('change',e=>{if(e.target.matches('[data-check]')){let x=groceries.find(x=>x.id===Number(e.target.dataset.check));if(x){x.done=e.target.checked;save('groceries',groceries);render()}}});
+render();
+</script>
+</body>
+</html>
